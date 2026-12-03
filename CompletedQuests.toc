@@ -2,7 +2,8 @@
 ## Title: Completed Quests
 ## Notes: Browse and search every quest your character has completed. '/cq' to open. '/cq resetcache' to clear saved data.
 ## Author: T2Dubs
-## Version: 0.1.0
+## Version: @project-version@
+## X-Curse-Project-ID: 1847964
 ## SavedVariables: CachedQuestTitlesDB
 ## SavedVariablesPerCharacter: CompletedQuestsDB
 ## IconTexture: Interface\Icons\achievement_quests_completed_08

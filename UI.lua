@@ -17,7 +17,7 @@ function ns.CompareEntries(a, b)
 end
 
 local function BuildEntries()
-    local entries, seen = {}, {}
+    local groups, entries, seen = {}, {}, {}
     local filter = searchText:lower()
     local loading = ns.IsLoading()
 
@@ -34,12 +34,21 @@ local function BuildEntries()
         end
 
         local rec = CompletedQuestsDB.history[questID]
-        entries[#entries + 1] = {
-            questID = questID,
-            title = title,
-            completedAt = rec and rec.time,
-            zone = rec and rec.zone,
-        }
+
+        if title ~= nil then 
+            if not groups[title] then
+                groups[title] = { ids = {} }
+            end
+            local groupIDs = groups[title].ids
+            groupIDs[#groupIDs + 1] = questID
+        else 
+            entries[#entries + 1] = {
+                questID = questID,
+                title = title,
+                completedAt = rec and rec.time,
+                zone = rec and rec.zone,
+            }
+        end
     end
 
     for _, questID in ipairs(C_QuestLog.GetAllCompletedQuestIDs() or {}) do
@@ -47,6 +56,22 @@ local function BuildEntries()
     end
     for questID in pairs(CompletedQuestsDB.history) do
         add(questID)
+    end
+
+    for title, group in pairs(groups) do
+        local latest = nil
+        for _, id in ipairs(group.ids or {}) do
+            local rec = CompletedQuestsDB.history[id]
+            if rec and (latest == nil or rec.time > latest.time) then
+                latest = rec
+            end
+        end
+
+        table.sort(group.ids)
+        local entry = { questID = group.ids[1], title = title, ids = group.ids }
+        entry.completedAt = latest and latest.time
+        entry.zone = latest and latest.zone 
+        entries[#entries + 1] = entry
     end
 
     if loading then 
@@ -83,7 +108,11 @@ local function Row_OnEnter(row)
     local e = row.entry
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:AddLine(e.title or ("Quest #" .. e.questID), 1, 1, 1)
-    GameTooltip:AddLine("Quest ID: " .. e.questID)
+    if e.ids ~= nil and #e.ids > 1 then 
+        GameTooltip:AddLine("Quest IDs: " .. table.concat(e.ids, ", "), nil, nil, nil, true) 
+    else
+        GameTooltip:AddLine("Quest ID: " .. e.questID)
+    end
     if e.completedAt then
         GameTooltip:AddLine("Completed: " .. date("%Y-%m-%d %H:%M", e.completedAt))
     end
@@ -112,7 +141,10 @@ local function InitRow(row, entry)
     row.entry = entry
     local title = entry.title or ns.GetTitle(entry.questID)
     if title then
-        row.label:SetText(title)
+        if entry.ids ~= nil and #entry.ids > 1 then 
+            row.label:SetText(title .. " (" .. #entry.ids .. ")")
+        else row.label:SetText(title)
+        end
     elseif ns.titles[entry.questID] == false then
         row.label:SetText("|cff808080Hidden flag #" .. entry.questID .. "|r")
     else
