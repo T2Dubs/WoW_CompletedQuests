@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: Completed Quests
+## Notes: Browse and search every quest your character has completed. '/cq' to open. '/cq resetcache' to clear saved data.
+## Author: T2Dubs
+## Version: 0.1.0
+## SavedVariables: CachedQuestTitlesDB
+## SavedVariablesPerCharacter: CompletedQuestsDB
+## IconTexture: Interface\Icons\achievement_quests_completed_08
+
+Libs\LibStub.lua
+Libs\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0.lua
+
+Core.lua
+Loader.lua
+UI.lua
+Minimap.lua
